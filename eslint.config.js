@@ -11,9 +11,6 @@ export default [
     {
         ignores: [
             'node_modules/**', 'coverage/**', '.git/**', '.claude/**', 'dist/**', 'src/vendor/**', 'gas-school/index.html',
-            // ops-monitor の clients/gas/OpsReport.js をそのまま写したファイル。ここでは編集しない
-            // （このリポジトリの書き方に直すと、元のファイルとの差が見えなくなり、直しが届かなくなる）
-            'gas-school/OpsReport.js',
         ],
     },
 

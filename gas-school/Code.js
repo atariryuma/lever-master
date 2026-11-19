@@ -6,18 +6,13 @@
  * このファイルだけは手書きで管理する。
  */
 
-/* global opsGuard_ */ // OpsReport.js で定義（GAS は全ファイルが同じグローバル）
-
-/** ops-monitor 用の入口。例外の「場所」だけを報告し、元の例外は投げ直す（OpsReport.js） */
-function doGet() {
-    return opsGuard_('doGet', function () { return doGet_(); });
-}
-
 /**
  * Web アプリのエントリポイント。
+ * ops-monitor へエラーを報告する包み（OpsReport.js）は、2026-11-19 に外した
+ * （学校のアカウントの GAS を外のサービスにつながない、という持ち主の判断。2026-11-16）。
  * @returns {GoogleAppsScript.HTML.HtmlOutput} 描画するページ
  */
-function doGet_() {
+function doGet() {
     return HtmlService.createHtmlOutputFromFile('index')
         .setTitle('りかラボ – RIKA LAB')
         // GAS は <head> 内の meta を除去するため、ここで再指定する。
