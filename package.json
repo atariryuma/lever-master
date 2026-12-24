@@ -36,7 +36,8 @@
     "vitest": "^4.1.11"
   },
   "config": {
-    "gasDeploymentId": "AKfycbw_W64VabALyPOBd9atMR5L4nm97xVbNms4zSv_jUlDVCoSXFNDotX47u11GkhYH9kF1Q"
+    "gasDeploymentId": "AKfycbw_W64VabALyPOBd9atMR5L4nm97xVbNms4zSv_jUlDVCoSXFNDotX47u11GkhYH9kF1Q",
+    "gasPublicDeploymentId": "AKfycbwGpuA12fg2xLCNV_tut6Oew_ZzRiAAqKVjRWOAu_gVybVq7pJNdGl2xlxBXWaqnIufHQ"
   },
   "engines": {
     "node": ">=20.12"
