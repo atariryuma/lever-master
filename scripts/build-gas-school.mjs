@@ -1,5 +1,5 @@
 /**
- * 学校（naha-okinawa.ed.jp）の Google アカウント用の GAS 版
+ * GAS 版（学校版 gas-school と、だれでも版 gas-public）
  *
  * 学校のネットワークでは GitHub Pages（github.io）が読めないことがあるので、
  * アプリ本体を外から読みこまずに1枚の HTML にすべて入れる。
@@ -8,12 +8,14 @@
  *     （JS の中の特殊な文字が原因と考えられる）ので、ASCII だけの base64 にしておき、開いたときに戻して実行する
  *   - CSS：<style> にそのまま入れる。フォントは data: URL にする
  *   - PWA の manifest・アイコン・Service Worker は使わない（window.LEVER_GAS = true）
- * 公開範囲は gas-school/appsscript.json の "DOMAIN"（学校のアカウントの人だけ）。
+ * 公開範囲は appsscript.json で決まる：gas-school は "DOMAIN"（学校のアカウントの人だけ）、
+ * gas-public は "ANYONE_ANONYMOUS"（だれでも・ログイン不要）。中身は同じなので、
+ * index.html は両方に書き出し、Code.js は gas-school のものを gas-public へ写す。
  * デプロイには、学校のアカウントで clasp にログインしておく（clasp login --user naha）。
  * 配信は npm run push:gas / deploy:gas（scripts/deploy-gas.mjs）。
  */
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import { ROOT, bundleToIife } from './bundle.mjs';
@@ -78,8 +80,11 @@ async function main() {
     }
 
     const banner = '<!-- このファイルは scripts/build-gas-school.mjs による自動生成です。直接編集しないでください。 -->\n';
-    await writeFile(resolve(ROOT, 'gas-school', 'index.html'), banner + html);
-    console.log(`[build-gas-school] gas-school/index.html を生成しました（${(Buffer.byteLength(html) / 1024).toFixed(0)}KB、外部ファイルなし）`);
+    for (const dir of ['gas-school', 'gas-public']) {
+        await writeFile(resolve(ROOT, dir, 'index.html'), banner + html);
+    }
+    await copyFile(resolve(ROOT, 'gas-school', 'Code.js'), resolve(ROOT, 'gas-public', 'Code.js'));
+    console.log(`[build-gas-school] gas-school と gas-public の index.html を生成しました（${(Buffer.byteLength(html) / 1024).toFixed(0)}KB、外部ファイルなし）`);
 }
 
 main().catch(err => {

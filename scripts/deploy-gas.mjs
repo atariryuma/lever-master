@@ -1,12 +1,13 @@
 /**
- * GAS 版（gas-school）を clasp で push / redeploy する
+ * GAS 版（学校版 gas-school・だれでも版 gas-public）を clasp で push / redeploy する
  *
  *   node scripts/deploy-gas.mjs push    … push だけ（npm run push:gas）
  *   node scripts/deploy-gas.mjs deploy  … push のあと、決まったデプロイを差しかえる（npm run deploy:gas）
+ *   最後に public を付けると、だれでも版が対象になる（npm run push:gas:public / deploy:gas:public）
  *
  * npm の scripts は Windows では cmd.exe で動くので、`$PWD` や `$npm_package_config_*` が展開されない。
  * そのため、パスとデプロイ ID はここで組み立てる。
- * 学校のアカウントの clasp の資格情報の名前は naha（clasp login --user naha）。
+ * clasp の資格情報の名前は、学校版が naha（clasp login --user naha）、だれでも版が default（個人のアカウント。clasp login）。
  */
 
 import { spawnSync } from 'node:child_process';
@@ -15,8 +16,12 @@ import { resolve, dirname, delimiter, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CLASP_USER = 'naha';
-const PROJECT_DIR = resolve(ROOT, 'gas-school');
+
+/** 配信先ごとの、clasp の資格情報・フォルダ・デプロイ ID（package.json の config のキー） */
+export const TARGETS = {
+    school: { user: 'naha', dir: 'gas-school', idKey: 'gasDeploymentId' },
+    public: { user: 'default', dir: 'gas-public', idKey: 'gasPublicDeploymentId' },
+};
 
 /**
  * clasp 本体の JS（package.json の bin）を探す。見つからなければ null。
@@ -62,19 +67,20 @@ function clasp(args) {
 
 function main() {
     const mode = process.argv[2];
-    if (mode !== 'push' && mode !== 'deploy') {
-        console.error('使い方: node scripts/deploy-gas.mjs push|deploy');
+    const target = TARGETS[process.argv[3] ?? 'school'];
+    if ((mode !== 'push' && mode !== 'deploy') || !target) {
+        console.error('使い方: node scripts/deploy-gas.mjs push|deploy [school|public]');
         process.exit(2);
     }
 
-    const base = ['--user', CLASP_USER, '-P', PROJECT_DIR];
+    const base = ['--user', target.user, '-P', resolve(ROOT, target.dir)];
     clasp([...base, 'push', '-f']);
 
     if (mode === 'deploy') {
         const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
-        const deploymentId = pkg.config?.gasDeploymentId;
+        const deploymentId = pkg.config?.[target.idKey];
         if (!deploymentId) {
-            console.error('[deploy-gas] package.json の config.gasDeploymentId がありません');
+            console.error(`[deploy-gas] package.json の config.${target.idKey} がありません`);
             process.exit(1);
         }
         clasp([...base, 'redeploy', deploymentId, '--description', 'sync from src']);

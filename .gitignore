@@ -15,3 +15,6 @@ coverage/
 
 # GAS（学校版）：scripts/build-gas-school.mjs が生成する
 gas-school/index.html
+# GAS（だれでも版）：Code.js は gas-school から写す
+gas-public/index.html
+gas-public/Code.js

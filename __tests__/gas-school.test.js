@@ -26,3 +26,16 @@ describe('gas-school: 外のサービスにつながない', () => {
         expect(manifest).not.toMatch(/external_request/);
     });
 });
+
+describe('公開範囲', () => {
+    const access = dir => JSON.parse(readFileSync(join(dir, 'appsscript.json'), 'utf8')).webapp;
+
+    it('学校版は学校のアカウントの人だけ、だれでも版はログイン不要', () => {
+        expect(access('gas-school')).toEqual({ executeAs: 'USER_DEPLOYING', access: 'DOMAIN' });
+        expect(access('gas-public')).toEqual({ executeAs: 'USER_DEPLOYING', access: 'ANYONE_ANONYMOUS' });
+    });
+
+    it('だれでも版も、外のサービスへの権限を求めない', () => {
+        expect(readFileSync('gas-public/appsscript.json', 'utf8')).not.toMatch(/oauthScopes|external_request/);
+    });
+});

@@ -13,7 +13,9 @@
     "deploy": "git push && echo \"GitHub Pages の反映後に npm run deploy:gas を実行してください\"",
     "build:gas": "node scripts/build-gas-school.mjs",
     "push:gas": "npm run build:gas && node scripts/deploy-gas.mjs push",
-    "deploy:gas": "npm run build:gas && node scripts/deploy-gas.mjs deploy"
+    "deploy:gas": "npm run build:gas && node scripts/deploy-gas.mjs deploy",
+    "push:gas:public": "npm run build:gas && node scripts/deploy-gas.mjs push public",
+    "deploy:gas:public": "npm run build:gas && node scripts/deploy-gas.mjs deploy public"
   },
   "keywords": [
     "education",
