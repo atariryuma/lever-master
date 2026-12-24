@@ -62,7 +62,7 @@ export default [
 
     // GAS版 サーバーサイドコード専用の設定
     {
-        files: ['gas-school/**/*.js'],
+        files: ['gas-*/**/*.js'],
         languageOptions: {
             // Apps Script はモジュールではなくスクリプトとして評価される
             sourceType: 'script',
